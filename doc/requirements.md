@@ -1,0 +1,25 @@
+# 프로젝트 요구사항 명세서 (Requirements Specification)
+
+본 문서는 '나만의 클린 아키텍처 멀티 모듈 템플릿(Boilerplate)' 구축을 위해 분석 및 도출된 요구사항 명세서입니다. 
+임의로 설계 기준을 설정한 항목은 **미결** 또는 **정책결정** 상태로 분류하고 상세 미결 내용을 기록하였습니다.
+
+* 앱 프로젝트 루트: `app/`
+* 문서 디렉토리: `doc/`
+
+| ID | 구분 | 중요도 | 요구사항 | 근거 문장 | 상태 | 검증 기준 | 미결 항목 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **REQ-FR-001** | 구조 | 상 | Hilt 설정(`@HiltAndroidApp`), 앱 진입점(`MainActivity`), 전역 Application 클래스를 포함하는 `:app` 모듈 구축 | `:app 모듈: Hilt 세팅(@HiltAndroidApp), 앱 진입점, 전역 Application 클래스` | 확정 | `:app` 모듈에 Hilt Application과 진입점 Activity가 생성되고 실행 시 의존성 주입이 성공함. | - |
+| **REQ-FR-002** | 구조 | 상 | UI Layer (Compose), ViewModel, UI State 관리를 담당하는 `:presentation` 모듈 구축 | `:presentation 모듈: UI Layer (Activity/Fragment 또는 Compose), ViewModel, UI State 관리` | 확정 | `:presentation` 모듈에 Jetpack Compose 화면과 ViewModel, UI State가 구현되어 UI가 정상 렌더링됨. | - |
+| **REQ-FR-003** | 구조 | 상 | Entity(데이터 모델), Repository Interface, UseCase를 포함하며, 안드로이드 프레임워크 종속성이 전혀 없는 순수 코틀린 모듈인 `:domain` 모듈 구축 | `:domain 모듈 (Pure Kotlin): Entity(데이터 모델), Repository Interface, UseCase (안드로이드 프레임워크 종속성 제로)` | 확정 | `:domain` 모듈 빌드 파일(`build.gradle.kts`)에 Android Gradle Plugin 종속성이 없고, 순수 Kotlin 라이브러리로 빌드됨. | - |
+| **REQ-FR-004** | 구조 | 상 | Repository 구현체, Retrofit API Interface, Room DAO, DTO(네트워크 모델) 및 Mapper를 포함하는 `:data` 모듈 구축 | `:data 모듈: Repository 구현체, Retrofit API Interface, Room DAO, DTO(네트워크 모델) 및 Mapper` | 확정 | `:data` 모듈 내에 Retrofit 호출, Room 데이터베이스 접근, DTO-Entity 간 매퍼가 작성되어 동작함. | - |
+| **REQ-FR-005** | DI | 상 | Dagger-Hilt를 이용한 의존성 주입 환경 구축 및 설정 | `DI (의존성 주입): Dagger-Hilt (가장 설정이 빠르고 표준적으로 쓰임)` | 확정 | `@AndroidEntryPoint`, `@Inject` 등을 사용하여 필요한 객체가 런타임에 올바르게 주입됨. | - |
+| **REQ-FR-006** | 비동기 | 상 | Coroutines 및 Flow (특히 StateFlow/SharedFlow) 기반의 UI 상태 구독 및 비동기 처리 구조 설계 | `비동기 처리: Coroutines & Flow (특히 StateFlow/SharedFlow를 활용한 UI 상태 구독 뼈대)` | 확정 | ViewModel이 StateFlow/SharedFlow로 상태 및 단발성 이벤트를 발행하고 UI에서 수집하여 반응형으로 동작함. | - |
+| **REQ-FR-007** | 네트워크 | 상 | Retrofit2와 OkHttp3를 연동하고, HTTP 로그를 분석하기 위한 HttpLoggingInterceptor 설정 | `네트워크: Retrofit2 + OkHttp3 (Logging Interceptor 미리 세팅)` | 확정 | Retrofit API 호출 시 Logcat에 HTTP 요청/응답 헤더와 바디 로그가 정상 출력됨. | - |
+| **REQ-FR-008** | UI | 상 | Jetpack Compose 환경 설정 및 UI 화면 구현 | `UI: Jetpack Compose (최근 과제 트렌드) 또는 익숙한 XML + ViewBinding` | 정책결정 | 선언형 UI 프레임워크인 Compose를 통해 컴파일 에러 없이 화면이 로드되고 컴포지션이 수행됨. | **[정책결정]** Compose를 기본 UI 스택으로 구성하되, XML + ViewBinding 요구 과제를 대비하여 기존 XML용 Base 클래스(BaseActivity, BaseFragment)만 포함하고 실제 연동 데모는 Compose로 진행할지 여부 결정 필요. (Compose를 주력으로 채택함) |
+| **REQ-FR-009** | 테스트 | 상 | JUnit 및 MockK를 사용한 단위 테스트 라이브러리 및 뼈대 코드 구축 | `테스트: JUnit4/5, MockK (Domain 레이어 테스트용)` | 정책결정 | `./gradlew test`를 수행할 때 JUnit과 MockK를 사용한 Domain UseCase 테스트 케이스가 성공적으로 실행됨. | **[정책결정]** JUnit4와 JUnit5 중 JUnit4를 기본 탑재함. 향후 JUnit5 사용을 원할 경우 build.gradle에서 테스트 러너 설정을 전환해야 함. |
+| **REQ-FR-010** | 네트워크 | 상 | API 성공/실패/로딩을 제어하는 `Result<T>` sealed class 설계 및 예외 처리(HTTP, 네트워크 단절 등) 일관성 보장 | `네트워크 응답 래퍼(Result Wrapper): API 통신 성공/실패/로딩 상태를 감싸는 sealed class Result<T> (또는 ApiResult)... 예외 처리(Exception, HTTP 에러, 네트워크 단절)를 일관되게 처리...` | 확정 | Remote 호출 실패 시(예: 404, No Internet Connection) Exception을 Catch하여 `Result.Error`로 변환해 UI에 전달함. | - |
+| **REQ-FR-011** | 공통 | 중 | XML 뷰바인딩 사용 시 중복을 최소화하기 위한 BaseActivity, BaseFragment, BaseViewModel 뼈대 코드 미리 작성 | `Base 클래스 (XML 사용 시): BaseActivity, BaseFragment, BaseViewModel 등을 만들어 중복 코드를 최소화합니다.` | 미결 | XML 및 ViewBinding 사용 시 상속하여 사용할 수 있는 Base 클래스 세트가 제공됨. | **[미결]** Compose 중심의 구조이지만 XML 과제를 위해 BaseActivity와 BaseFragment 코드를 동봉할 것이며, Compose 화면용 BaseViewModel(예: MVI 패턴 기반 상태 관리 뼈대)과의 연계 방식을 정의해야 함. (구현 범위에 단순 코드 동봉으로 지정) |
+| **REQ-FR-012** | UI | 상 | 화면의 로딩(Loading), 에러(Error), 성공(Success)을 표현하는 `UiState` sealed interface 정의 | `UI State 뼈대: 화면의 로딩 상태(Loading), 에러 상태(Error), 데이터 표시(Success)를 다루는 UiState sealed interface를 미리 정의해 둡니다.` | 확정 | Compose UI에서 `UiState` 타입에 따라 로딩 스피너, 에러 뷰, 성공 데이터 리스트를 각각 렌더링함. | - |
+| **REQ-FR-013** | 구조 | 상 | UseCase가 공통으로 상속받고 Coroutine Dispatcher 설정과 Exception Catch를 공통 처리하는 `FlowUseCase` 인터페이스/추상 클래스 설계 | `UseCase 뼈대: 모든 UseCase가 공통으로 상속받을 BaseUseCase 또는 FlowUseCase 인터페이스를 만들어 둡니다.` | 확정 | 모든 UseCase가 `FlowUseCase`를 상속하며, 실행 시 지정된 Dispatcher(예: Dispatchers.IO)에서 Flow 스트림이 안전하게 동작함. | - |
+| **REQ-FR-014** | 기능 | 상 | 템플릿의 정상 작동을 확인하고 구현 방식을 보여주기 위한 GitHub API 기반의 간단한 유저 검색 기능 연동 | `가상의 간단한 API(예: GitHub API로 유저 검색하기, 영화 진흥위원회 API로 박스오피스 불러오기)를 연동해 정상 작동하는지 테스트까지 마쳐둡니다.` | 미결 | 유저가 검색창에 텍스트 입력 시 GitHub API가 호출되어 관련 사용자의 프로필 이미지, 닉네임 목록을 출력함. | **[미결]** GitHub API의 시간당 호출 횟수 제한(Rate Limit)을 피하기 위한 API Key 주입 방식(local.properties 및 BuildConfig 연동)의 제공 여부. (템플릿에 `local.properties`를 활용한 BuildConfig 필드 생성 예시를 미결 해결책으로 도입함) |
+| **REQ-FR-015** | 기술 스택 | 중 | Room database 및 DAO를 이용한 로컬 데이터 액세스 뼈대 세팅 | `:data 모듈: Repository 구현체, Retrofit API Interface, Room DAO, DTO(네트워크 모델) 및 Mapper` | 미결 | Room 의존성 및 Database, DAO, Entity 뼈대가 정의되어 데이터 저장을 수행할 수 있음. | **[미결]** GitHub 유저 검색 결과의 로컬 오프라인 캐싱 기능(Room 연동)까지 동작하게 구현할지, 혹은 단순 Room 데이터베이스 빌더 및 빈 DAO 설정만 뼈대로 남길지 여부. (검색 기록 저장을 위한 간단한 Room 연동 데모를 포함하여 동작 검증을 극대화함) |
